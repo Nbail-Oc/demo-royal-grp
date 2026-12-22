@@ -1,0 +1,201 @@
+.explorer {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  outline: none;
+  pointer-events: none;
+}
+
+.scene { animation: enable-map .46s step-end both; }
+.floorLayer { animation: enable-map .32s step-end both; }
+
+@keyframes enable-map {
+  from { visibility: hidden; }
+  to { visibility: visible; }
+}
+
+.scene, .transition, .closeup {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.transition, .closeup {
+  object-fit: cover;
+  opacity: 0;
+}
+
+.closeup[data-visible="true"] { opacity: 1; }
+
+.transition {
+  transition: opacity .32s var(--ease-out);
+}
+
+.transition[data-visible="true"] { opacity: 1; }
+.explorer[data-view="overview"] .transition { transition: none; }
+
+.floorMask, .towerMask, .amenityMask {
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  fill: transparent;
+  stroke: transparent;
+  vector-effect: non-scaling-stroke;
+  stroke-width: 1.25px;
+  pointer-events: all;
+}
+
+.floorMask[data-active="true"] {
+  fill: rgb(248 214 145 / 38%);
+  stroke: #ffdc97;
+}
+
+.towerMask[data-active="true"] {
+  fill: rgb(248 214 145 / 27%);
+  stroke: #ffdc97;
+}
+
+.amenityMask { transition: fill 180ms ease, stroke 180ms ease; }
+.amenityMask:is([data-active="true"], :focus-visible) {
+  fill: rgb(248 214 145 / 42%);
+  stroke: #ffdc97;
+  stroke-width: 2px;
+}
+
+.amenityView {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  padding-top: var(--explorer-tools-top, 84px);
+  background: #fbfaf7;
+  pointer-events: auto;
+}
+.amenityControls {
+  grid-row: 1;
+  display: flex;
+  gap: 8px;
+  padding: 8px clamp(10px, 1.6vw, 24px);
+}
+.amenityTour {
+  grid-area: 2 / 1;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border: 0;
+}
+.amenityView[data-revealed="false"] {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.floorMask[data-selected="true"][data-active="true"] {
+  fill: rgb(248 214 145 / 48%);
+  stroke: #ffdc97;
+  stroke-width: 1.65px;
+}
+
+.back, .picker, .card, .error {
+  border: 1px solid rgb(255 255 255 / 67%);
+  border-radius: 12px;
+  background: rgb(255 252 245 / 89%);
+  box-shadow: 0 6px 24px rgb(19 17 13 / 20%);
+  color: #252320;
+  backdrop-filter: blur(16px) saturate(.9);
+}
+
+.controls {
+  position: absolute;
+  inset: var(--explorer-tools-top, 84px) auto auto clamp(10px, 1.6vw, 24px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.back, .picker {
+  min-height: 42px;
+  padding: 5px 11px;
+  font: 700 12px var(--font-sans);
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.back:hover, .picker:hover { background: #fff; }
+
+.card {
+  position: absolute;
+  right: clamp(12px, 3vw, 44px);
+  bottom: clamp(14px, 5vw, 56px);
+  width: min(258px, calc(100% - 24px));
+  padding: 14px;
+  font-size: 12px;
+}
+
+.card[data-pinned="true"] { pointer-events: auto; }
+
+.cardHeading, .availability, .counts div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.kicker {
+  margin: 0 0 2px;
+  color: #695637;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .10em;
+  text-transform: uppercase;
+}
+
+.card h2 {
+  margin: 0;
+  font: 600 33px/.98 var(--font-serif);
+}
+
+.dismiss {
+  min-width: 34px;
+  min-height: 34px;
+  padding: 0;
+  border: 1px solid rgb(36 35 32 / 17%);
+  border-radius: 7px;
+  background: transparent;
+  color: #262626;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.availability { margin: 11px 0 7px; font-weight: 800; }
+.availability small { font-size: 9px; font-weight: 650; color: #625a4c; }
+
+.availabilityBar { display: flex; gap: 3px; }
+.availabilityBar span { flex: 1; height: 3px; border-radius: 2px; background: #9d675e; }
+.availabilityBar span[data-available="true"] { background: #4e7159; }
+
+.counts { display: grid; gap: 3px; margin: 9px 0 0; }
+.counts dd { margin: 0; font-weight: 800; }
+
+.towerHint { margin: 8px 0 0; }
+
+.error {
+  position: absolute;
+  right: 12px;
+  bottom: 11px;
+  margin: 0;
+  padding: 8px;
+  font-size: 12px;
+}
+
+@media (max-width: 860px) {
+  .back, .picker { min-height: 39px; font-size: 11px; }
+  .card { bottom: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene, .floorLayer, .transition, .amenityMask { animation: none; transition: none; }
+}
+
+.viewPlan { width:100%; margin-top:12px; padding:9px 12px; border:0; border-radius:5px; background:var(--paper); color:#25271e; font-weight:650; cursor:pointer; pointer-events:auto; }

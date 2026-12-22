@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Royal Estate | 360 tour</title>
+  <link rel="stylesheet" href="./tour.css">
+</head>
+<body>
+  <main id="tour" aria-label="Royal Estate 360 tour">
+    <a class="back" id="back-to-plan" href="/residences?unit=b-plan-06&amp;plan=iso">← Back to isometric</a>
+    <header class="view-heading">
+      <p class="property">Royal Estate <span>Type 02 · 2 BHK · B–06</span></p>
+      <h1 id="room-title">Living &amp; Dining</h1>
+      <p id="controls-help">Drag to look around · Scroll or pinch to zoom</p>
+      <div class="actions">
+        <button id="share" disabled><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 13V2m-4 4 4-4 4 4M4 9H2v9h16V9h-2"/></svg> Share room</button>
+        <button id="walkthrough" type="button" aria-haspopup="dialog">Watch walkthrough</button>
+      </div>
+    </header>
+    <div id="stage">
+      <div id="panorama" tabindex="0" role="region" aria-label="360 panorama. Use the arrow keys to look around." aria-describedby="controls-help"></div>
+      <details id="map" open>
+        <summary>Floor plan</summary>
+        <div id="plan">
+          <svg viewBox="0 0 1950 1400" aria-hidden="true">
+            <image id="plan-artwork" width="1950" height="1400"/>
+            <g id="bearing"><path id="cone"/></g>
+          </svg>
+        </div>
+        <button type="button" id="expand-plan" aria-haspopup="dialog">Enlarge plan</button>
+      </details>
+      <div id="hotspots"></div>
+      <div id="hotspot-preview" aria-hidden="true" hidden>
+        <img id="preview-image" alt="" width="110" height="110">
+      </div>
+      <div id="status" role="status" aria-live="polite"></div>
+      <noscript>This tour needs JavaScript to display the panoramas.</noscript>
+    </div>
+    <footer>
+      <div class="rail-heading">
+        <h2 id="views-heading">Views</h2>
+        <div id="rail-controls">
+          <button type="button" class="carousel-arrow" id="previous-cards" aria-label="Scroll to earlier views" aria-controls="room-carousel">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg>
+          </button>
+          <button type="button" class="carousel-arrow" id="next-cards" aria-label="Scroll to more views" aria-controls="room-carousel">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg>
+          </button>
+        </div>
+      </div>
+      <nav id="room-carousel" aria-labelledby="views-heading"></nav>
+    </footer>
+  </main>
+  <dialog id="walkthrough-dialog" aria-labelledby="walkthrough-title">
+    <header><h2 id="walkthrough-title">Apartment walkthrough</h2>
+      <form method="dialog"><button type="submit">Close</button></form>
+    </header>
+    <video controls playsinline preload="none" hidden></video>
+    <p id="walkthrough-status" role="status"></p>
+  </dialog>
+  <dialog id="full-plan" aria-labelledby="plan-title">
+    <header>
+      <h2 id="plan-title">Type 02 · 2 BHK floor plan</h2>
+      <form method="dialog"><button type="submit">Close</button></form>
+    </header>
+    <div class="plan-scroll" tabindex="0" aria-label="Scrollable floor plan">
+      <img width="1950" height="1400" alt="Client Type 02 floor plan with furniture, room labels, and dimensions">
+    </div>
+  </dialog>
+  <dialog id="sharing" aria-labelledby="share-title">
+    <form method="dialog"><button aria-label="Close">×</button></form>
+    <h2 id="share-title">Share room</h2>
+    <p id="share-room"></p>
+    <input type="text" readonly id="room-url" aria-label="Room link">
+    <div class="actions">
+      <button id="copy">Copy link</button>
+    </div>
+    <p id="feedback" role="status"></p>
+  </dialog>
+  <template id="portal-icon">
+    <span class="arrow" aria-hidden="true">
+      <svg viewBox="0 0 16 16"><path d="M4 12l8-8M5.5 4H12v6.5"/></svg>
+    </span>
+  </template>
+  <script id="tour-data" type="application/json">{
+  "title": "Royal Estate",
+  "subtitle": "Type 02 · 2 BHK",
+  "start": "living",
+  "camera": {
+    "horizontal_fov": 90,
+    "max_vertical_fov": 75
+  },
+  "scenes": [
+    {
+      "id": "living",
+      "name": "Living & Dining",
+      "view": [
+        0.522,
+        0.5
+      ],
+      "links": [
+        {
+          "to": "balcony",
+          "point": [
+            0.491,
+            0.53
+          ]
+        },
+        {
+          "to": "hallway",
+          "point": [
+            0.593,
+            0.53
+          ]
+        }
+      ],
+      "plan": [
+        178,
+        1243,
+        0
+      ],
+      "dimensions": [
+        2240,
+        1120
+      ],
+      "photo": "./rooms/living-photo.webp",
+      "thumb": "./rooms/living-thumb.webp"
+    },
+    {
+      "id": "kitchen",
+      "name": "Kitchen",
+      "view": [
+        0.495,
+        0.5
+      ],
+      "links": [
+        {
+          "to": "hallway",
+          "point": [
+            0.906,
+            0.53
+          ]
+        }
+      ],
+      "plan": [
+        722,
+        591,
+        0
+      ],
+      "dimensions": [
+        2240,
+        1120
+      ],
+      "photo": "./rooms/kitchen-photo.webp",
+      "thumb": "./rooms/kitchen-thumb.webp"
+    },
+    {
+      "id": "bedroom",
+      "name": "Bedroom",
+      "view": [
+        0.52,
+        0.5
+      ],
+      "plan": [
+        1055,
+        494,
+        0
+      ],
+      "photo": "./rooms/bedroom-photo.webp",
+      "thumb": "./rooms/bedroom-thumb.webp",
+      "dimensions": [
+        1774,
+        887
+      ],
+      "links": [
+        {
+          "to": "hallway",
+          "point": [
+            0.85,
+            0.53
+          ]
+        }
+      ]
+    },
+    {
+      "id": "primary-bedroom",
+      "name": "Primary Bedroom",
+      "view": [
+        0.513,
+        0.5
+      ],
+      "links": [
+        {
+          "to": "hallway",
+          "point": [
+            0.267,
+            0.53
+          ]
+        },
+        {
+          "to": "ensuite",
+          "point": [
+            0.894,
+            0.53
+          ]
+        }
+      ],
+      "plan": [
+        1589,
+        728,
+        -9
+      ],
+      "dimensions": [
+        2240,
+        1120
+      ],
+      "photo": "./rooms/primary-bedroom-photo.webp",
+      "thumb": "./rooms/primary-bedroom-thumb.webp"
+    },
+    {
+      "id": "bathroom",
+      "name": "Common Bathroom",
+      "view": [
+        0.44,
+        0.5
+      ],
+      "plan": [
+        860,
+        942,
+        125
+      ],
+      "photo": "./rooms/bathroom-photo.webp",
+      "thumb": "./rooms/bathroom-thumb.webp",
+      "dimensions": [
+        1774,
+        887
+      ],
+      "links": [
+        {
+          "to": "hallway",
+          "point": [
+            0.05,
+            0.53
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ensuite",
+      "name": "Primary Ensuite",
+      "view": [
+        0.36,
+        0.5
+      ],
+      "links": [
+        {
+          "to": "primary-bedroom",
+          "point": [
+            0.079,
+            0.53
+          ]
+        }
+      ],
+      "plan": [
+        1728,
+        905,
+        145
+      ],
+      "dimensions": [
+        2240,
+        1120
+      ],
+      "photo": "./rooms/ensuite-photo.webp",
+      "thumb": "./rooms/ensuite-thumb.webp"
+    },
+    {
+      "id": "balcony",
+      "name": "Balcony",
+      "view": [
+        0.474,
+        0.5
+      ],
+      "links": [
+        {
+          "to": "living",
+          "point": [
+            0.048,
+            0.53
+          ]
+        }
+      ],
+      "plan": [
+        304,
+        490,
+        -6
+      ],
+      "dimensions": [
+        2240,
+        1120
+      ],
+      "photo": "./rooms/balcony-photo.webp",
+      "thumb": "./rooms/balcony-thumb.webp"
+    },
+    {
+      "id": "hallway",
+      "name": "Hallway",
+      "view": [
+        0.5,
+        0.5
+      ],
+      "links": [
+        {
+          "to": "living",
+          "point": [
+            0.972,
+            0.53
+          ]
+        },
+        {
+          "to": "kitchen",
+          "point": [
+            0.113,
+            0.53
+          ]
+        },
+        {
+          "to": "primary-bedroom",
+          "point": [
+            0.5,
+            0.53
+          ]
+        },
+        {
+          "to": "bedroom"
+        },
+        {
+          "to": "bathroom"
+        }
+      ],
+      "plan": [
+        780,
+        702,
+        90
+      ],
+      "dimensions": [
+        2240,
+        1120
+      ],
+      "photo": "./rooms/hallway-photo.webp",
+      "thumb": "./rooms/hallway-thumb.webp"
+    }
+  ],
+  "unit": "tower-b-06"
+}</script>
+  <script type="module" src="./tour.js"></script>
+</body>
+</html>
