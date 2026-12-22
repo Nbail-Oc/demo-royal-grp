@@ -53,11 +53,27 @@
     </footer>
   </main>
   <dialog id="walkthrough-dialog" aria-labelledby="walkthrough-title">
-    <header><h2 id="walkthrough-title">Apartment walkthrough</h2>
-      <form method="dialog"><button type="submit">Close</button></form>
-    </header>
-    <video controls playsinline preload="none" hidden></video>
-    <p id="walkthrough-status" role="status"></p>
+    <div id="walkthrough-screen">
+      <header>
+        <form method="dialog"><button type="submit" autofocus>← Back to tour</button></form>
+        <h2 id="walkthrough-title">Apartment walkthrough</h2>
+      </header>
+      <div class="walkthrough-picture">
+        <video playsinline preload="none" hidden></video>
+        <p id="walkthrough-status" role="status"></p>
+      </div>
+      <div id="walkthrough-controls" aria-label="Walkthrough controls" role="group" hidden>
+        <input id="walkthrough-progress" type="range" aria-label="Playback position" min="0" max="0" step="0.01" value="0" disabled>
+        <div class="walkthrough-actions">
+          <button type="button" id="walkthrough-back" aria-label="Back 5 seconds" disabled>−5s</button>
+          <button type="button" id="walkthrough-play">Play</button>
+          <button type="button" id="walkthrough-forward" aria-label="Forward 5 seconds" disabled>+5s</button>
+          <span id="walkthrough-time">0:00 / 0:00</span>
+          <button type="button" id="walkthrough-sound">Mute</button>
+          <button type="button" id="walkthrough-fullscreen">Full screen</button>
+        </div>
+      </div>
+    </div>
   </dialog>
   <dialog id="full-plan" aria-labelledby="plan-title">
     <header>

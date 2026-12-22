@@ -23,7 +23,7 @@ Import this repository into Vercel as a Next.js project with the repository root
 | `public/tour/` | Shared 360° viewer, room and amenity panoramas, and viewer fonts |
 | `public/fonts/` | Landing display font |
 
-The optional full apartment walkthrough uses `public/tour/walkthrough.mp4`. The viewer displays a coming-soon message until that clip is added.
+The Type 2 apartment tour’s **Watch walkthrough** button plays `public/tour/walkthrough.mp4` with sound.
 
 ## Project media
 

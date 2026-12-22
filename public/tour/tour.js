@@ -39,29 +39,96 @@
   }
 
   const walkthrough = document.querySelector('#walkthrough-dialog');
+  const walkthroughButton = document.querySelector('#walkthrough');
   const video = walkthrough.querySelector('video');
+  const player = document.querySelector('#walkthrough-screen');
+  const controls = document.querySelector('#walkthrough-controls');
   const walkthroughStatus = document.querySelector('#walkthrough-status');
-  document.querySelector('#walkthrough').addEventListener('click', () => {
-    walkthrough.showModal();
-    walkthroughStatus.textContent = 'Loading walkthrough…';
-    video.hidden = false;
-    if (!video.hasAttribute('src')) video.src = './walkthrough.mp4';
-    video.muted = false;
-    video.play().catch(() => {
+  const progress = document.querySelector('#walkthrough-progress');
+  const playButton = document.querySelector('#walkthrough-play');
+  const soundButton = document.querySelector('#walkthrough-sound');
+  const fullscreenButton = document.querySelector('#walkthrough-fullscreen');
+  const backFive = document.querySelector('#walkthrough-back');
+  const forwardFive = document.querySelector('#walkthrough-forward');
+  const time = document.querySelector('#walkthrough-time');
+  fullscreenButton.hidden = !document.fullscreenEnabled || !player.requestFullscreen;
+
+  function formatTime(seconds) {
+    const whole = Math.floor(seconds);
+    return Math.floor(whole / 60) + ':' + String(whole % 60).padStart(2, '0');
+  }
+
+  function updateWalkthroughControls() {
+    const duration = Number.isFinite(video.duration) ? video.duration : 0;
+    progress.disabled = backFive.disabled = forwardFive.disabled = !duration;
+    progress.max = duration;
+    progress.value = video.currentTime;
+    progress.setAttribute('aria-valuetext', formatTime(video.currentTime) + ' of ' + formatTime(duration));
+    time.textContent = formatTime(video.currentTime) + ' / ' + formatTime(duration);
+    playButton.textContent = video.ended ? 'Replay' : video.paused ? 'Play' : 'Pause';
+    soundButton.textContent = video.muted ? 'Unmute' : 'Mute';
+  }
+
+  function playWalkthrough() {
+    void video.play().catch(() => {
       if (!video.hasAttribute('src') || !walkthrough.open) return;
       if (video.error) showUnavailable();
       else walkthroughStatus.textContent = 'Press Play to start the walkthrough.';
     });
+  }
+
+  walkthroughButton.addEventListener('click', () => {
+    walkthrough.showModal();
+    walkthroughStatus.textContent = 'Loading walkthrough…';
+    video.hidden = false;
+    controls.hidden = false;
+    if (!video.hasAttribute('src')) video.src = './walkthrough.mp4';
+    video.muted = false;
+    updateWalkthroughControls();
+    playWalkthrough();
+    if (!fullscreenButton.hidden) void player.requestFullscreen().catch(() => {});
   });
+
   function showUnavailable() {
     video.hidden = true;
+    controls.hidden = true;
     video.removeAttribute('src');
     video.load();
     walkthroughStatus.textContent = 'The walkthrough video is coming soon.';
   }
   video.addEventListener('error', showUnavailable);
   video.addEventListener('playing', () => { walkthroughStatus.textContent = ''; });
-  walkthrough.addEventListener('close', () => video.pause());
+  for (const event of ['loadedmetadata', 'timeupdate', 'play', 'pause', 'ended', 'volumechange']) {
+    video.addEventListener(event, updateWalkthroughControls);
+  }
+  function togglePlayback() {
+    if (video.paused) playWalkthrough();
+    else video.pause();
+  }
+  function seek(seconds) {
+    if (Number.isFinite(video.duration)) {
+      video.currentTime = Math.min(video.duration, Math.max(0, seconds));
+      updateWalkthroughControls();
+    }
+  }
+  playButton.addEventListener('click', togglePlayback);
+  video.addEventListener('click', togglePlayback);
+  progress.addEventListener('input', () => seek(Number(progress.value)));
+  backFive.addEventListener('click', () => seek(video.currentTime - 5));
+  forwardFive.addEventListener('click', () => seek(video.currentTime + 5));
+  soundButton.addEventListener('click', () => { video.muted = !video.muted; });
+  fullscreenButton.addEventListener('click', () => {
+    if (document.fullscreenElement === player) void document.exitFullscreen().catch(() => {});
+    else void player.requestFullscreen().catch(() => {});
+  });
+  document.addEventListener('fullscreenchange', () => {
+    fullscreenButton.textContent = document.fullscreenElement === player ? 'Exit full screen' : 'Full screen';
+  });
+  walkthrough.addEventListener('close', async () => {
+    video.pause();
+    if (document.fullscreenElement === player) await document.exitFullscreen().catch(() => {});
+    if (!walkthrough.open) walkthroughButton.focus({ preventScroll: true });
+  });
 
   const scenes = new Map(tour.scenes.map(scene => [scene.id, scene]));
   const canvas = document.querySelector('#panorama');

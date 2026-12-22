@@ -227,19 +227,101 @@ footer {
 h1 { font-weight: 500; }
 #walkthrough { color: #fff; background: #242424; border-color: #242424; }
 #walkthrough-dialog {
-  width: min(800px, 92vw);
-  padding: clamp(14px, 3vw, 26px);
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: #fbfaf7;
+  color: inherit;
+}
+#walkthrough-screen {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: clamp(6px, 1.2vw, 14px);
+  width: 100%;
+  height: 100%;
+  padding: max(10px, env(safe-area-inset-top)) max(clamp(10px, 2vw, 28px), env(safe-area-inset-right))
+    max(10px, env(safe-area-inset-bottom)) max(clamp(10px, 2vw, 28px), env(safe-area-inset-left));
+  background: #fbfaf7;
+}
+#walkthrough-screen header {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 2vw, 24px);
+}
+#walkthrough-screen h2 {
+  margin: 0;
+  font: 500 clamp(1.15rem, 2.2vw, 2rem)/1.05 "Cormorant Garamond", Georgia, serif;
+}
+#walkthrough-screen button {
+  min-height: 42px;
+  padding: 0 12px;
   border: 1px solid var(--rule);
   background: var(--surface);
-  color: inherit;
-  border-radius: 12px;
+  border-radius: 9px;
+  white-space: nowrap;
+  font-size: .76rem;
+  font-weight: 650;
 }
-#walkthrough-dialog::backdrop { background: #141310ce; }
-#walkthrough-dialog header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-#walkthrough-dialog h2 { margin: 0; font: 500 1.75rem "Cormorant Garamond", Georgia, serif; }
-#walkthrough-dialog button { min-height: 38px; padding-inline: 12px; border: 1px solid var(--rule); background: var(--active); border-radius: 6px; }
-#walkthrough-dialog video { display: block; width: 100%; max-height: 70dvh; margin-top: 12px; background: #141310; }
+#walkthrough-screen button:hover:not(:disabled) { background: var(--active); }
+#walkthrough-screen #walkthrough-play { background: #242424; border-color: #242424; color: #fff; }
+#walkthrough-screen #walkthrough-play:hover { background: #434343; }
+.walkthrough-picture {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: clamp(14px, 2vw, 26px);
+  background: #141310;
+}
+.walkthrough-picture video { display: block; width: 100%; height: 100%; object-fit: contain; cursor: pointer; }
+#walkthrough-status {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  translate: -50% -50%;
+  width: max-content;
+  max-width: 90%;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #242424;
+  color: #fff;
+  text-align: center;
+  pointer-events: none;
+}
 #walkthrough-status:empty { display: none; }
+#walkthrough-controls {
+  width: min(820px, 100%);
+  justify-self: center;
+  display: grid;
+  gap: 4px;
+}
+#walkthrough-progress { width: 100%; height: 22px; margin: 0; accent-color: #242424; }
+.walkthrough-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+#walkthrough-time {
+  padding-inline: 5px;
+  font-size: .75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  white-space: nowrap;
+}
+@media (orientation: portrait) {
+  .walkthrough-picture {
+    align-self: center;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+  }
+}
 @media (max-width: 839px) {
   .view-heading { display: grid; grid-template-columns: 1fr auto; column-gap: 10px; }
   .view-heading > :not(.actions) { grid-column: 1; }
