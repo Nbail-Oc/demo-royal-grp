@@ -325,7 +325,10 @@
   display: flex;
   justify-content: flex-end;
   align-items: flex-end;
-  gap: 16px;
+  container-type: inline-size;
+  flex-wrap: wrap;
+  align-content: flex-end;
+  gap: 6px;
   padding: clamp(9px, 1.8vw, 26px);
   pointer-events: none;
 }
@@ -336,7 +339,7 @@
   display: block;
   height: 2px;
   flex: 1;
-  margin-bottom: 5px;
+  margin: 0 10px 21px 0;
   background: rgb(245 240 230 / 38%);
 }
 
@@ -355,6 +358,22 @@
   background: rgb(18 17 15 / 82%);
   color: var(--paper);
   white-space: nowrap;
+}
+
+.chapters {
+  display: flex;
+  gap: 2px;
+}
+
+.chapters [aria-current] {
+  color: #241d12;
+  background: var(--gold);
+}
+
+@container (max-width: 680px) {
+  .introProgress { display: none; }
+  .chapters { width: 100%; justify-content: flex-end; }
+  .skip { min-height: 34px; font-size: 11px; padding: 0 8px; gap: 4px; }
 }
 
 .dialog {
@@ -406,7 +425,7 @@
 
 .close:hover { color: var(--gold); }
 
-@media (max-width: 860px) {
+@media (max-width: 1060px) {
   .shell {
     --header-height: 98px;
     --logo-padding: 8px;
@@ -448,7 +467,7 @@
   .filmStatus { font-size: 10px; }
 }
 
-@media (min-width: 510px) and (max-width: 860px) {
+@media (min-width: 690px) and (max-width: 1060px) {
   .shell { --header-height: 67px; }
   .shell[data-framed="true"] .header { padding-top: 11px; }
 }
@@ -457,7 +476,7 @@
   .shell { --hero-type: clamp(40px, calc((100vw - 160px) / 2.95), 49px); }
 }
 
-@media (min-width: 861px) {
+@media (min-width: 1061px) {
   .explore { min-width: 175px; }
   .shell[data-framed="true"] .nav { margin-top: 2px; padding: 3px; }
   .shell[data-framed="true"] .nav :is(a, button) {
@@ -530,6 +549,17 @@
 .shell[data-exploring="true"] .nav a { background: rgb(255 255 255 / 63%); }
 .shell[data-exploring="true"] .navSecondary { display: none; }
 
-@media (max-width: 860px) {
+@media (max-width: 1060px) {
   .nav .menuToggle { display: inline-flex; }
+}
+
+@media (max-width: 480px) {
+  .shell[data-framed="true"] .nav :is(a, button) { padding-inline: 5px; font-size: 8px; }
+  .shell[data-exploring="false"] .nav > a:first-child { display: none; }
+}
+
+@media (max-aspect-ratio: 3/4) {
+  .shell[data-phase="intro"] .hero { clip-path: inset(0 round var(--frame-radius)); }
+  .shell[data-phase="intro"] .media { visibility: hidden; }
+  .introControls { bottom: max(0px, calc(var(--film-y) - 100px)); }
 }

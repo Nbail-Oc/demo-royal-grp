@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useMemo, useCallback, useEffect, useRef, useState } from "react";
 
 type Phase = "opening" | "intro" | "landing";
 type Exit = "complete" | "skip" | "fallback";
@@ -14,7 +14,14 @@ export function useIntro(videoSrc?: string, resumeTower = false) {
   const [muted, setMuted] = useState(false);
   const [progress, setProgress] = useState(0);
   const [failed, setFailed] = useState(false);
-  const [cannotPlay, setCannotPlay] = useState(false);
+  const films = useMemo(() => [
+    { label: "Profile", src: "/media/profile.mp4" },
+    { label: "Landmark", src: "/media/landmark.mp4" },
+    ...(videoSrc ? [{ label: "Project intro", src: videoSrc }] : []),
+  ], [videoSrc]);
+  const [index, setIndex] = useState(0);
+  const [standalone, setStandalone] = useState(false);
+  const [ended, setEnded] = useState(false);
   const video = useRef<HTMLVideoElement>(null);
   const explore = useRef<HTMLButtonElement>(null);
   const skipRef = useRef<HTMLButtonElement>(null);
@@ -64,21 +71,26 @@ export function useIntro(videoSrc?: string, resumeTower = false) {
     timeout.current = window.setTimeout(() => finish("fallback"), WAIT_LIMIT);
   }, [finish]);
 
-  const play = useCallback((manual = false) => {
+  const play = useCallback((next = 0, single = false) => {
     const player = video.current;
-    if (!player || !videoSrc || active.current) return;
+    const src = films[next]?.src;
+    if (!player || !src) return;
+    clearWait();
+    if (!active.current) player.muted = false;
+    setIndex(next);
+    setStandalone(single);
+    setEnded(false);
 
     openingPending.current = false;
     const currentPlayback = ++playback.current;
     active.current = true;
     setFailed(false);
     setPlaying(false);
-    setMuted(false);
+    setMuted(player.muted);
     setProgress(0);
     setPhase("intro");
-    player.muted = false;
-    if (player.getAttribute("src") !== videoSrc || player.error) {
-      player.setAttribute("src", videoSrc);
+    if (player.getAttribute("src") !== src || player.error) {
+      player.setAttribute("src", src);
       player.load();
     } else {
       player.currentTime = 0;
@@ -86,7 +98,7 @@ export function useIntro(videoSrc?: string, resumeTower = false) {
     waitForPlayback();
 
     void player.play().catch((error: unknown) => {
-      if (manual || !(error instanceof DOMException) || error.name !== "NotAllowedError") throw error;
+      if (!(error instanceof DOMException) || error.name !== "NotAllowedError") throw error;
       if (currentPlayback !== playback.current || !active.current) return;
       player.muted = true;
       setMuted(true);
@@ -94,15 +106,15 @@ export function useIntro(videoSrc?: string, resumeTower = false) {
     }).catch(() => {
       if (currentPlayback === playback.current && active.current) finish("fallback");
     });
-    if (manual) window.requestAnimationFrame(() => skipRef.current?.focus());
-  }, [finish, videoSrc, waitForPlayback]);
+    if (single) window.requestAnimationFrame(() => skipRef.current?.focus());
+  }, [clearWait, films, finish, waitForPlayback]);
 
   const completeOpening = useCallback(() => {
     if (!openingPending.current) return;
     openingPending.current = false;
-    if (!shouldSkipOpening() && videoSrc) play();
+    if (!shouldSkipOpening()) play();
     else finish("complete");
-  }, [finish, play, shouldSkipOpening, videoSrc]);
+  }, [finish, play, shouldSkipOpening]);
 
   useEffect(() => {
     let disposed = false;
@@ -125,7 +137,7 @@ export function useIntro(videoSrc?: string, resumeTower = false) {
   }, [clearWait, completeOpening, finish, shouldSkipOpening]);
 
   return {
-    phase, completeOpening, playing, muted, progress, failed, cannotPlay, connectVideo,
+    phase, completeOpening, playing, muted, progress, failed, films, index, standalone, ended, connectVideo,
     explore, skipRef, play, finish, waitForPlayback,
     toggleSound() {
       const player = video.current;
@@ -146,11 +158,21 @@ export function useIntro(videoSrc?: string, resumeTower = false) {
       setProgress(player.currentTime / player.duration);
     },
     onEnded() {
-      if (active.current) finish("complete");
+      if (!active.current || !video.current?.ended) return;
+      clearWait();
+      if (standalone) {
+        active.current = false;
+        setPlaying(false);
+        setEnded(true);
+      } else if (index + 1 < films.length) {
+        play(index + 1);
+      } else {
+        finish("complete");
+      }
     },
     onError() {
       if (!active.current) return;
-      if (video.current?.error?.code === MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED) setCannotPlay(true);
+      if (!video.current?.error) return;
       finish("fallback");
     },
   };

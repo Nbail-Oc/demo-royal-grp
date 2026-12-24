@@ -29,7 +29,7 @@ function Icon({ name, ...props }: SVGProps<SVGSVGElement> & { name: IconName }) 
 
 export function ProjectExperience({ videoSrc, logo, returnFloor, openOverview = false }: { videoSrc?: string; logo?: string; returnFloor?: string; openOverview?: boolean }) {
   const {
-    phase, completeOpening, playing, muted, progress, failed, cannotPlay, connectVideo,
+    phase, completeOpening, playing, muted, progress, failed, films, index, standalone, ended, connectVideo,
     explore, skipRef, play, finish, waitForPlayback,
     toggleSound, onPlaying, onTimeUpdate, onEnded, onError,
   } = useIntro(videoSrc, openOverview || returnFloor !== undefined);
@@ -81,6 +81,12 @@ export function ProjectExperience({ videoSrc, logo, returnFloor, openOverview = 
         </Link>
         <nav aria-label="Main navigation" className={styles.nav}>
           <Link href="/" onClick={(event) => { if (exploring) { event.preventDefault(); closeExplorer(); } }} aria-current={!exploring ? "page" : undefined}>Home</Link>
+          {!exploring && films.slice(0, 2).map((film, i) => (
+            <button type="button" key={film.src} onClick={() => {
+              setMenuOpen(false);
+              play(i, true);
+            }}>{film.label}</button>
+          ))}
           <div id="project-nav-links" ref={secondaryNav} className={styles.navSecondary} data-menu={menuOpen} inert={exploring}>
             <button type="button" onClick={() => openPanel("about")}>About Us</button>
             <button type="button" onClick={() => { setMenuOpen(false); setExploring(true); }}>Projects</button>
@@ -123,25 +129,22 @@ export function ProjectExperience({ videoSrc, logo, returnFloor, openOverview = 
             />
           </div>
 
-          {videoSrc && (
-            <div className={styles.filmWindow} aria-hidden="true">
-              <video
-                ref={connectVideo}
-                poster={project.media.poster}
-                tabIndex={-1}
-                playsInline
-                preload="none"
-                className={styles.video}
-                onPlaying={onPlaying}
-                onWaiting={waitForPlayback}
-                onStalled={waitForPlayback}
-                onTimeUpdate={onTimeUpdate}
-                onEnded={onEnded}
-                onError={onError}
-              />
-            </div>
-          )}
-
+          <div className={styles.filmWindow} aria-hidden="true">
+            <video
+              ref={connectVideo}
+              poster={project.media.poster}
+              tabIndex={-1}
+              playsInline
+              preload="none"
+              className={styles.video}
+              onPlaying={onPlaying}
+              onWaiting={waitForPlayback}
+              onStalled={waitForPlayback}
+              onTimeUpdate={onTimeUpdate}
+              onEnded={onEnded}
+              onError={onError}
+            />
+          </div>
           <div className={styles.scrim} aria-hidden="true" />
 
           <div className={styles.content} hidden={!isLanding} inert={exploring}>
@@ -150,15 +153,14 @@ export function ProjectExperience({ videoSrc, logo, returnFloor, openOverview = 
               <span className={styles.titleBottom}>estate</span>
             </h1>
             <div className={styles.actions}>
-              {failed && !cannotPlay && (
+              {failed && (
                 <span className={styles.filmStatus} role="status">Playback interrupted</span>
               )}
-              {videoSrc && !cannotPlay ? (
-                <button className={styles.replay} type="button" onClick={() => play(true)}>
+              {videoSrc && (
+                <button className={styles.replay} type="button" onClick={() => play(2, true)}>
                   <Icon name="replay" /> Replay intro
                 </button>
-              ) : cannotPlay && (
-                <span className={styles.filmStatus} role="status">Intro film unavailable</span>
+
               )}
               <button type="button" ref={explore} className={styles.explore} onClick={() => setExploring(true)}>
                 Explore project <Icon name="diagonal" />
@@ -173,13 +175,27 @@ export function ProjectExperience({ videoSrc, logo, returnFloor, openOverview = 
                   <span style={{ transform: `scaleX(${progress})` }} />
                 </span>
               )}
+              {!standalone && (
+                <div className={styles.chapters} role="group" aria-label="Jump to film">
+                  {films.map((film, i) => (
+                    <button type="button" className={styles.skip} key={film.src}
+                      aria-current={index === i ? "step" : undefined}
+                      onClick={() => play(i)}>{film.label}</button>
+                  ))}
+                </div>
+              )}
+              {ended && standalone && (
+                <button className={styles.skip} type="button" onClick={() => play(index, true)}>
+                  <Icon name="replay" /> Replay
+                </button>
+              )}
               {playing && (
                 <button className={styles.skip} type="button" onClick={toggleSound}>
                   {muted ? "Play with sound" : "Mute sound"}
                 </button>
               )}
               <button className={styles.skip} type="button" ref={skipRef} onClick={() => finish("skip")}>
-                Skip intro <Icon name="skip" />
+                {standalone ? "Back" : <>Skip intro <Icon name="skip" /></>}
               </button>
             </div>
           )}
